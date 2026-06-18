@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "express": "^5.2.1",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^7.5.0",
+    "zod": "^3.24.3",
+    "dotenv": "^16.4.7"
+  }
+}

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarif-Rechner: Chemische Industrie (V12 - UI Password)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onload="initApp()">
+
+    <div class="container">
+
+        <button class="admin-toggle" onclick="togglePasswordModal()" title="Nur für berechtigte Organisatoren">⚙️ Konfiguration</button>
+
+        <div id="password-modal" class="sub-panel hidden">
+            <label style="color: var(--text-main);">Admin-Passwort eingeben:</label>
+            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                <input type="password" id="admin-pass-input" placeholder="Passwort..." onkeypress="handlePassKey(event)">
+                <button class="action-btn" onclick="checkPassword()" style="width: auto;">Entsperren</button>
+            </div>
+            <div id="pass-error" style="color: var(--primary); margin-top: 8px; font-weight: 600; display: none;">Falsches Passwort!</div>
+        </div>
+
+        <div id="backend-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #455a64; padding-bottom: 10px; margin-bottom: 15px;">
+                <h2 style="border: none; margin: 0; padding: 0;">Backend: Tarif-Parameter (Chemische Industrie)</h2>
+                <button onclick="closeBackend()" style="background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; padding: 5px 10px;">X Schließen</button>
+            </div>
+            <div class="admin-grid">
+                <div>
+                    <h3>Tarifrunden (Abschluss '26)</h3>
+                    <div style="margin-bottom: 10px;"><label>Stufe 1 (%) ab 01/2027:</label><input type="number" id="admin-inc-1" step="0.1" value="2.10"></div>
+                    <div style="margin-bottom: 10px;"><label>Stufe 2 (%) ab 01/2028:</label><input type="number" id="admin-inc-2" step="0.1" value="2.40"></div>
+                    <div style="margin-bottom: 10px;"><label>Beschäftigungssicherung (€/Jahr):</label><input type="number" id="admin-jobsec" value="300"></div>
+                </div>
+                <div>
+                    <h3>Sonderzahlungen & Boni</h3>
+                    <div style="margin-bottom: 10px;"><label>Urlaubsgeld (€):</label><input type="number" id="admin-vac" value="1200"></div>
+                    <div style="margin-bottom: 10px;"><label>Weihnachtsgeld (%):</label><input type="number" id="admin-xmas" step="0.1" value="95"></div>
+                    <div style="margin-bottom: 10px;"><label>Zukunftsbetrag (%):</label><input type="number" id="admin-future" step="0.1" value="23"></div>
+                    <div style="margin-bottom: 10px;"><label>Gewerkschaftsbonus (Stunden):</label><input type="number" id="admin-union-bonus" step="1" value="8"></div>
+                </div>
+                <div>
+                    <h3>Schichtzulagen</h3>
+                    <div style="margin-bottom: 10px;"><label>Teilkonti (%):</label><input type="number" id="admin-shift-part" step="0.1" value="6.0"></div>
+                    <div style="margin-bottom: 10px;"><label>Vollkonti (%):</label><input type="number" id="admin-shift-full" step="0.1" value="10.0"></div>
+                    <div style="margin-bottom: 10px;"><label>TEA Tarifförderung (€/Jahr):</label><input type="number" id="admin-tea" step="0.01" value="613.55"></div>
+                    <div style="margin-bottom: 10px;"><label>CareFlex AG-Beitrag (€/Monat):</label><input type="number" id="admin-careflex" step="0.01" value="33.65"></div>
+                </div>
+                <div>
+                    <h3>Erschwerniszuschläge (auf Std.)</h3>
+                    <div style="margin-bottom: 10px;"><label>Nachtzuschlag (%):</label><input type="number" id="admin-night" step="0.1" value="15.0"></div>
+                    <div style="margin-bottom: 10px;"><label>Sonntagszuschlag (%):</label><input type="number" id="admin-sun" step="0.1" value="60.0"></div>
+                    <div style="margin-bottom: 10px;"><label>Feiertagszuschlag (%):</label><input type="number" id="admin-hol" step="0.1" value="150.0"></div>
+                </div>
+            </div>
+            <div style="text-align: right; margin-top: 15px;">
+                <button class="action-btn success-btn" onclick="saveAdminSettings()" style="width: auto;">💾 Speichern & Anwenden</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>Dein Tarif-Check (Chemie)</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 5px;">Berechne deine Tariferhöhungen inkl. Schicht, Altersvorsorge & Gewerkschaftsbonus</p>
+        </header>
+
+        <div class="layout-grid">
+            <div class="card">
+                <h2>1. Deine Daten</h2>
+
+                <div class="form-group">
+                    <label for="base-salary">Monatsentgelt (Brutto in €)</label>
+                    <input type="number" id="base-salary" placeholder="z.B. 3500" value="3500">
+                    <div class="preview-text" id="yearly-preview-text">Jahresgrundgehalt: 42.000,00 €</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Arbeitszeitmodell</label>
+                    <div class="shift-options">
+                        <label class="shift-option">
+                            <input type="radio" name="shift-type" value="none" checked>
+                            <span>Normalarbeitszeit (Keine Schicht)</span>
+                        </label>
+                        <label class="shift-option">
+                            <input type="radio" name="shift-type" value="teilkonti">
+                            <span>Teilkonti (z.B. 3-Schicht, Mo-Fr)</span>
+                        </label>
+                        <label class="shift-option">
+                            <input type="radio" name="shift-type" value="vollkonti">
+                            <span>Vollkonti (24/7, inkl. Wochenende)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="sub-panel hidden" id="extra-hours-panel">
+                    <label style="margin-bottom: 10px; font-weight: bold; color: var(--text-main);">Erschwernisstunden (Ø pro Monat)</label>
+                    <div class="form-group"><label>Nachtstunden (22 - 6 Uhr)</label><input type="number" id="night-hours" value="0"></div>
+                    <div class="form-group"><label>Sonntagsstunden</label><input type="number" id="sunday-hours" value="0"></div>
+                    <div class="form-group"><label>Feiertagsstunden</label><input type="number" id="holiday-hours" value="0"></div>
+                </div>
+
+                <button class="calc-btn" onclick="calculateTariff()" id="calc-button" style="margin-top: 10px;">Jetzt berechnen</button>
+            </div>
+
+            <div class="card hidden" id="results-panel">
+                <h2>2. Deine Ergebnisse</h2>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Neues Monatsbrutto</div>
+                        <div class="kpi-val" id="kpi-new-brutto">0 €</div>
+                        <div class="info-text">Inkl. aller Zulagen (Stufe 2)</div>
+                    </div>
+                    <div class="kpi-card" style="border: 2px solid var(--primary); background: #fffcfc;">
+                        <div class="kpi-label" style="color: var(--primary);">Jahreswert (Gesamt)</div>
+                        <div class="kpi-val" id="kpi-yearly-total" style="font-size: 1.7rem;">0 €</div>
+                        <div class="info-text">inkl. Sonderzahlungen & Bonus</div>
+                    </div>
+                    <div class="kpi-card" style="background: #e8f8f5; border-color: var(--success);">
+                        <div class="kpi-label">Tarifplus über 2 Jahre</div>
+                        <div class="kpi-val text-success" id="kpi-total-diff">+0 €</div>
+                        <div class="info-text">Gegenüber Heute</div>
+                    </div>
+                </div>
+
+                <h3>Entwicklung deiner Bezüge (Tarif 2026-2028)</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zeitpunkt</th>
+                                <th>Monatlich (Gesamt)</th>
+                                <th>Jahresgehalt (inkl. Extras & Boni)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Aktuell</td>
+                                <td><strong id="tbl-total-0">0,00 €</strong></td>
+                                <td id="tbl-yearly-0">0,00 €</td>
+                            </tr>
+                            <tr>
+                                <td>Stufe 1 (+ <span id="lbl-i1">2.1</span>%) <small>ab Jan 2027</small></td>
+                                <td><strong id="tbl-total-1">0,00 €</strong></td>
+                                <td id="tbl-yearly-1" class="text-success">0,00 €</td>
+                            </tr>
+                            <tr class="row-highlight">
+                                <td>Stufe 2 (+ <span id="lbl-i2">2.4</span>%) <small>ab Jan 2028</small></td>
+                                <td><strong id="tbl-total-2" style="font-size:1.1em; color:var(--success);">0,00 €</strong></td>
+                                <td id="tbl-yearly-2" class="text-success" style="font-size:1.1em;">0,00 €</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="layout-grid" style="grid-template-columns: 1fr; margin-top: 30px;">
+                    <div>
+                        <h3>Wachstum deiner monatlichen Zulagen</h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Zulagenart (Monat)</th>
+                                        <th>Aktuell</th>
+                                        <th>2027 (+<span id="lbl-i1-th1">2.1</span>%)</th>
+                                        <th class="col-highlight">2028 (+<span id="lbl-i2-th1">2.4</span>%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Schichtzulage (pauschal)</td>
+                                        <td id="det-shift-0">0,00 €</td>
+                                        <td id="det-shift-1">0,00 €</td>
+                                        <td id="det-shift-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Nachtzuschlag (+<span id="lbl-night-val">15</span>%)</td>
+                                        <td id="det-night-0">0,00 €</td>
+                                        <td id="det-night-1">0,00 €</td>
+                                        <td id="det-night-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sonntagszuschlag (+<span id="lbl-sun-val">60</span>%)</td>
+                                        <td id="det-sun-0">0,00 €</td>
+                                        <td id="det-sun-1">0,00 €</td>
+                                        <td id="det-sun-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Feiertagszuschlag (+<span id="lbl-hol-val">150</span>%)</td>
+                                        <td id="det-hol-0">0,00 €</td>
+                                        <td id="det-hol-1">0,00 €</td>
+                                        <td id="det-hol-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid var(--border-color);">
+                                        <td><strong>Summe Extras (Monat)</strong></td>
+                                        <td><strong id="det-total-ex-0">0,00 €</strong></td>
+                                        <td><strong id="det-total-ex-1">0,00 €</strong></td>
+                                        <td class="col-highlight text-success"><strong id="det-total-ex-2">0,00 €</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <h3>Wachstum deiner jährlichen Sonderzahlungen & Boni</h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Leistung (Jahr)</th>
+                                        <th>Aktuell</th>
+                                        <th>2027 (+<span id="lbl-i1-th2">2.1</span>%)</th>
+                                        <th class="col-highlight">2028 (+<span id="lbl-i2-th2">2.4</span>%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Urlaubsgeld (Fix)</td>
+                                        <td id="det-vac-0">0,00 €</td>
+                                        <td id="det-vac-1">0,00 €</td>
+                                        <td id="det-vac-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Weihnachtsgeld (<span id="lbl-xmas">95</span>%)</td>
+                                        <td id="det-xmas-0">0,00 €</td>
+                                        <td id="det-xmas-1">0,00 €</td>
+                                        <td id="det-xmas-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Zukunftsbetrag (<span id="lbl-fut">23</span>%)</td>
+                                        <td id="det-fut-0">0,00 €</td>
+                                        <td id="det-fut-1">0,00 €</td>
+                                        <td id="det-fut-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Beschäftigungssicherung</td>
+                                        <td id="det-jobsec-0">0,00 €</td>
+                                        <td id="det-jobsec-1">0,00 €</td>
+                                        <td id="det-jobsec-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr style="background-color: #fceceb;">
+                                        <td><strong>Gewerkschaftstag (Geldwert des Tages)</strong></td>
+                                        <td id="det-union-0">0,00 €</td>
+                                        <td id="det-union-1">0,00 €</td>
+                                        <td id="det-union-2" class="col-highlight" style="font-weight: bold; color: var(--success);">0,00 €</td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid var(--border-color);">
+                                        <td><strong>Gesamtwert Sonderleistungen (Jahr)</strong></td>
+                                        <td><strong id="det-total-spec-0">0,00 €</strong></td>
+                                        <td><strong id="det-total-spec-1">0,00 €</strong></td>
+                                        <td class="col-highlight text-success"><strong id="det-total-spec-2">0,00 €</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>Soziale Zusatzleistungen (AG-finanziert)</h3>
+                    <p class="info-text" style="margin-bottom: 15px;">Zusätzlich sichert dich der IGBCE-Tarif mit Leistungen ab, die du sonst privat bezahlen müsstest.</p>
+
+                    <div class="layout-grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="benefit-badge" style="border-left: 4px solid var(--primary); margin: 0;">
+                            <div class="benefit-icon">🛡️</div>
+                            <div class="benefit-content">
+                                <h4>CareFlex Chemie</h4>
+                                <p>Arbeitgeberfinanzierte Pflegezusatzversicherung ohne Gesundheitsprüfung.</p>
+                                <p class="benefit-val" style="margin-top: 5px;">AG-Beitrag: <span id="lbl-careflex">403,80</span> € / Jahr</p>
+                            </div>
+                        </div>
+
+                        <div class="benefit-badge" style="border-left: 4px solid var(--success); margin: 0;">
+                            <div class="benefit-icon">📈</div>
+                            <div class="benefit-content">
+                                <h4>Tarifliche Altersvorsorge</h4>
+                                <p>Jährlicher Entgeltumwandlungs-Grundbetrag zzgl. Tarifförderung (CTF I).</p>
+                                <p class="benefit-val" style="margin-top: 5px;">Zuschuss: <span id="lbl-tea">613,55</span> € / Jahr</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cta-container">
+                    <h3 style="margin-bottom: 15px; color: var(--text-main); font-size: 1.4rem;">Starke Tarife gibt es nur mit einer starken Gemeinschaft!</h3>
+                    <a href="https://mitgliedwerden.igbce.de" target="_blank" class="cta-button">
+                        Sichere dir diese Tarifvorteile – jetzt mitmachen!
+                    </a>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); margin-top: 15px;">Tarifverträge fallen nicht vom Himmel. Unterstütze die Verhandlungen für bessere Löhne, mehr Freizeit und sichere Jobs.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

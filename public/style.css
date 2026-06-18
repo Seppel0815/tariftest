@@ -1,0 +1,441 @@
+:root {
+    --primary: #e3000f;
+    --primary-hover: #cc000d;
+    --bg-color: #f4f7f6;
+    --card-bg: #ffffff;
+    --text-main: #2c3e50;
+    --text-muted: #7f8c8d;
+    --border-color: #e0e6ed;
+    --success: #27ae60;
+    --info: #3498db;
+    --warning: #f39c12;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--text-main);
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    color: var(--primary);
+    font-size: 2.2rem;
+    margin-bottom: 5px;
+}
+
+h2 {
+    color: var(--primary);
+    font-size: 1.4rem;
+    margin-top: 0;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 8px;
+}
+
+h3 {
+    font-size: 1.1rem;
+    color: var(--text-main);
+    margin-bottom: 10px;
+}
+
+.layout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+@media (min-width: 950px) {
+    .layout-grid {
+        grid-template-columns: 350px 1fr;
+    }
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+input[type="number"],
+input[type="password"],
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+input[type="number"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(227, 0, 15, 0.1);
+}
+
+button.calc-btn,
+button.action-btn {
+    background-color: var(--text-main);
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    width: 100%;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+button.calc-btn:hover,
+button.action-btn:hover {
+    background-color: #1a252f;
+}
+
+button.calc-btn:disabled,
+button.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button.success-btn {
+    background-color: var(--success);
+}
+
+button.success-btn:hover {
+    background-color: #219653;
+}
+
+.shift-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.shift-option {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.shift-option:hover {
+    background: var(--bg-color);
+}
+
+.shift-option input {
+    margin-right: 12px;
+    transform: scale(1.2);
+}
+
+.sub-panel {
+    background: var(--bg-color);
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    border-left: 4px solid var(--info);
+}
+
+.info-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.preview-text {
+    font-size: 0.9rem;
+    color: var(--primary);
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.row-highlight {
+    background-color: rgba(39, 174, 96, 0.05);
+    font-weight: bold;
+}
+
+.text-success {
+    color: var(--success);
+    font-weight: bold;
+}
+
+.col-highlight {
+    background-color: rgba(227, 0, 15, 0.03);
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: var(--bg-color);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.kpi-val {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+    margin: 5px 0;
+}
+
+.kpi-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.benefit-badge {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 15px;
+}
+
+.benefit-icon {
+    font-size: 2rem;
+}
+
+.benefit-content h4 {
+    margin: 0 0 5px 0;
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.benefit-content p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+
+.benefit-val {
+    font-weight: bold;
+    color: var(--success);
+}
+
+.cta-container {
+    margin-top: 30px;
+    text-align: center;
+    padding-top: 25px;
+    border-top: 2px dashed var(--border-color);
+}
+
+.cta-button {
+    display: inline-block;
+    background-color: var(--primary);
+    color: white;
+    padding: 18px 24px;
+    border-radius: 8px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(227, 0, 15, 0.3);
+    transition: all 0.2s ease;
+    width: 100%;
+    box-sizing: border-box;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.cta-button:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(227, 0, 15, 0.4);
+    color: white;
+}
+
+.admin-toggle {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px dashed var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+}
+
+.admin-toggle:hover {
+    background: #f8f9fa;
+    color: var(--text-main);
+    border-color: var(--text-muted);
+}
+
+#password-modal {
+    margin-bottom: 20px;
+    border-left: 4px solid var(--primary);
+    max-width: 400px;
+}
+
+#backend-panel {
+    display: none;
+    background: #2c3e50;
+    color: white;
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+#backend-panel h2,
+#backend-panel h3 {
+    color: white;
+    border-color: #455a64;
+    margin-top: 0;
+}
+
+#backend-panel input {
+    background: #34495e;
+    border-color: #455a64;
+    color: white;
+    margin-bottom: 10px;
+    width: 100%;
+    padding: 10px;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#results-panel {
+    animation: fadeIn 0.4s ease-out;
+}
+
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 14px 24px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.toast-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast-success {
+    background-color: var(--success);
+}
+
+.toast-error {
+    background-color: var(--primary);
+}
+
+.toast-info {
+    background-color: var(--info);
+}

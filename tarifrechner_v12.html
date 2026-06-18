@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarif-Rechner: Chemische Industrie (V12 - UI Password)</title>
+    <style>
+        :root {
+            --primary: #e3000f; 
+            --primary-hover: #cc000d;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border-color: #e0e6ed;
+            --success: #27ae60;
+            --info: #3498db;
+            --warning: #f39c12;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --radius: 12px;
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: var(--text-main); background-color: var(--bg-color); margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: var(--primary); font-size: 2.2rem; margin-bottom: 5px; }
+        h2 { color: var(--primary); font-size: 1.4rem; margin-top: 0; border-bottom: 2px solid var(--border-color); padding-bottom: 8px;}
+        h3 { font-size: 1.1rem; color: var(--text-main); margin-bottom: 10px; }
+
+        .layout-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 950px) { .layout-grid { grid-template-columns: 350px 1fr; } }
+
+        .card { background: var(--card-bg); padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow); }
+
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
+        input[type="number"], input[type="password"], select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 16px; box-sizing: border-box; transition: border-color 0.2s; }
+        input[type="number"]:focus, input[type="password"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(227, 0, 15, 0.1); }
+
+        button.calc-btn, button.action-btn { background-color: var(--text-main); color: white; border: none; padding: 14px 20px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; width: 100%; transition: background-color 0.2s, transform 0.1s; }
+        button.calc-btn:hover, button.action-btn:hover { background-color: #1a252f; }
+        button.success-btn { background-color: var(--success); }
+        button.success-btn:hover { background-color: #219653; }
+
+        .shift-options { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .shift-option { display: flex; align-items: center; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+        .shift-option:hover { background: var(--bg-color); }
+        .shift-option input { margin-right: 12px; transform: scale(1.2); }
+
+        .sub-panel { background: var(--bg-color); padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid var(--info); }
+
+        .info-text { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+        .preview-text { font-size: 0.9rem; color: var(--primary); font-weight: 600; margin-top: 6px; }
+
+        .table-responsive { width: 100%; overflow-x: auto; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; background: white; white-space: nowrap; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background-color: #f8f9fa; font-weight: 600; color: var(--text-main); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .row-highlight { background-color: rgba(39, 174, 96, 0.05); font-weight: bold; }
+        .text-success { color: var(--success); font-weight: bold; }
+        .col-highlight { background-color: rgba(227, 0, 15, 0.03); }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .kpi-card { background: var(--bg-color); padding: 15px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: center; }
+        .kpi-val { font-size: 1.5rem; font-weight: bold; color: var(--primary); margin: 5px 0; }
+        .kpi-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+
+        .benefit-badge { display: flex; align-items: flex-start; gap: 15px; background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px; }
+        .benefit-icon { font-size: 2rem; }
+        .benefit-content h4 { margin: 0 0 5px 0; color: var(--primary); font-size: 1rem; }
+        .benefit-content p { margin: 0; font-size: 0.9rem; color: var(--text-main); line-height: 1.4; }
+        .benefit-val { font-weight: bold; color: var(--success); }
+
+        .cta-container { margin-top: 30px; text-align: center; padding-top: 25px; border-top: 2px dashed var(--border-color); }
+        .cta-button { display: inline-block; background-color: var(--primary); color: white; padding: 18px 24px; border-radius: 8px; font-size: 1.15rem; font-weight: bold; text-decoration: none; box-shadow: 0 4px 15px rgba(227, 0, 15, 0.3); transition: all 0.2s ease; width: 100%; box-sizing: border-box; text-transform: uppercase; letter-spacing: 0.5px; }
+        .cta-button:hover { background-color: var(--primary-hover); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(227, 0, 15, 0.4); color: white; }
+
+        .admin-toggle { background: transparent; color: var(--text-muted); border: 1px dashed var(--border-color); display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; margin-bottom: 10px; transition: all 0.2s; }
+        .admin-toggle:hover { background: #f8f9fa; color: var(--text-main); border-color: var(--text-muted); }
+
+        #password-modal { margin-bottom: 20px; border-left: 4px solid var(--primary); max-width: 400px; }
+        #backend-panel { display: none; background: #2c3e50; color: white; margin-bottom: 20px; padding: 20px; border-radius: 12px; }
+        #backend-panel h2, #backend-panel h3 { color: white; border-color: #455a64; margin-top: 0; }
+        #backend-panel input { background: #34495e; border-color: #455a64; color: white; margin-bottom: 10px; width: 100%; padding: 10px; border-radius: 4px; box-sizing: border-box; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        #results-panel { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body onload="initApp()">
+
+    <div class="container">
+        <!-- Diskreter Admin-Button -->
+        <button class="admin-toggle" onclick="togglePasswordModal()" title="Nur für berechtigte Organisatoren">⚙️ Konfiguration</button>
+
+        <!-- Integriertes Passwort-Feld statt nativem Prompt -->
+        <div id="password-modal" class="sub-panel hidden">
+            <label style="color: var(--text-main);">Admin-Passwort eingeben:</label>
+            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                <input type="password" id="admin-pass-input" placeholder="Passwort..." onkeypress="handlePassKey(event)">
+                <button class="action-btn" onclick="checkPassword()" style="width: auto;">Entsperren</button>
+            </div>
+            <div id="pass-error" style="color: var(--primary); margin-top: 8px; font-weight: 600; display: none;">Falsches Passwort!</div>
+        </div>
+
+        <!-- Backend Panel (hidden by default) -->
+        <div id="backend-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #455a64; padding-bottom: 10px; margin-bottom: 15px;">
+                <h2 style="border: none; margin: 0; padding: 0;">Backend: Tarif-Parameter (Chemische Industrie)</h2>
+                <button onclick="closeBackend()" style="background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; padding: 5px 10px;">X Schließen</button>
+            </div>
+            <div class="admin-grid">
+                <div>
+                    <h3>Tarifrunden (Abschluss '26)</h3>
+                    <div style="margin-bottom: 10px;"><label>Stufe 1 (%) ab 01/2027:</label><input type="number" id="admin-inc-1" step="0.1" value="2.10"></div>
+                    <div style="margin-bottom: 10px;"><label>Stufe 2 (%) ab 01/2028:</label><input type="number" id="admin-inc-2" step="0.1" value="2.40"></div>
+                    <div style="margin-bottom: 10px;"><label>Beschäftigungssicherung (€/Jahr):</label><input type="number" id="admin-jobsec" value="300"></div>
+                </div>
+                <div>
+                    <h3>Sonderzahlungen & Boni</h3>
+                    <div style="margin-bottom: 10px;"><label>Urlaubsgeld (€):</label><input type="number" id="admin-vac" value="1200"></div>
+                    <div style="margin-bottom: 10px;"><label>Weihnachtsgeld (%):</label><input type="number" id="admin-xmas" step="0.1" value="95"></div>
+                    <div style="margin-bottom: 10px;"><label>Zukunftsbetrag (%):</label><input type="number" id="admin-future" step="0.1" value="23"></div>
+                    <div style="margin-bottom: 10px;"><label>Gewerkschaftsbonus (Stunden):</label><input type="number" id="admin-union-bonus" step="1" value="8"></div>
+                </div>
+                <div>
+                    <h3>Schichtzulagen</h3>
+                    <div style="margin-bottom: 10px;"><label>Teilkonti (%):</label><input type="number" id="admin-shift-part" step="0.1" value="6.0"></div>
+                    <div style="margin-bottom: 10px;"><label>Vollkonti (%):</label><input type="number" id="admin-shift-full" step="0.1" value="10.0"></div>
+                    <div style="margin-bottom: 10px;"><label>TEA Tarifförderung (€/Jahr):</label><input type="number" id="admin-tea" step="0.01" value="613.55"></div>
+                    <div style="margin-bottom: 10px;"><label>CareFlex AG-Beitrag (€/Monat):</label><input type="number" id="admin-careflex" step="0.01" value="33.65"></div>
+                </div>
+                <div>
+                    <h3>Erschwerniszuschläge (auf Std.)</h3>
+                    <div style="margin-bottom: 10px;"><label>Nachtzuschlag (%):</label><input type="number" id="admin-night" step="0.1" value="15.0"></div>
+                    <div style="margin-bottom: 10px;"><label>Sonntagszuschlag (%):</label><input type="number" id="admin-sun" step="0.1" value="60.0"></div>
+                    <div style="margin-bottom: 10px;"><label>Feiertagszuschlag (%):</label><input type="number" id="admin-hol" step="0.1" value="150.0"></div>
+                </div>
+            </div>
+            <div style="text-align: right; margin-top: 15px;">
+                <button class="action-btn success-btn" onclick="saveAdminSettings()" style="width: auto;">💾 Speichern & Anwenden</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>Dein Tarif-Check (Chemie)</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 5px;">Berechne deine Tariferhöhungen inkl. Schicht, Altersvorsorge & Gewerkschaftsbonus</p>
+        </header>
+
+        <div class="layout-grid">
+            <div class="card">
+                <h2>1. Deine Daten</h2>
+
+                <div class="form-group">
+                    <label for="base-salary">Monatsentgelt (Brutto in €)</label>
+                    <input type="number" id="base-salary" placeholder="z.B. 3500" value="3500" oninput="updateYearlyPreview()">
+                    <div class="preview-text" id="yearly-preview-text">Jahresgrundgehalt: 42.000,00 €</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Arbeitszeitmodell</label>
+                    <div class="shift-options">
+                        <label class="shift-option">
+                            <input type="radio" name="shift-type" value="none" checked onchange="toggleShiftOptions()">
+                            <span>Normalarbeitszeit (Keine Schicht)</span>
+                        </label>
+                        <label class="shift-option">
+                            <input type="radio" name="shift-type" value="teilkonti" onchange="toggleShiftOptions()">
+                            <span>Teilkonti (z.B. 3-Schicht, Mo-Fr)</span>
+                        </label>
+                        <label class="shift-option">
+                            <input type="radio" name="shift-type" value="vollkonti" onchange="toggleShiftOptions()">
+                            <span>Vollkonti (24/7, inkl. Wochenende)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="sub-panel hidden" id="extra-hours-panel">
+                    <label style="margin-bottom: 10px; font-weight: bold; color: var(--text-main);">Erschwernisstunden (Ø pro Monat)</label>
+                    <div class="form-group"><label>Nachtstunden (22 - 6 Uhr)</label><input type="number" id="night-hours" value="0"></div>
+                    <div class="form-group"><label>Sonntagsstunden</label><input type="number" id="sunday-hours" value="0"></div>
+                    <div class="form-group"><label>Feiertagsstunden</label><input type="number" id="holiday-hours" value="0"></div>
+                </div>
+
+                <button class="calc-btn" onclick="calculateTariff()" style="margin-top: 10px;">Jetzt berechnen</button>
+            </div>
+
+            <div class="card hidden" id="results-panel">
+                <h2>2. Deine Ergebnisse</h2>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Neues Monatsbrutto</div>
+                        <div class="kpi-val" id="kpi-new-brutto">0 €</div>
+                        <div class="info-text">Inkl. aller Zulagen (Stufe 2)</div>
+                    </div>
+                    <div class="kpi-card" style="border: 2px solid var(--primary); background: #fffcfc;">
+                        <div class="kpi-label" style="color: var(--primary);">Jahreswert (Gesamt)</div>
+                        <div class="kpi-val" id="kpi-yearly-total" style="font-size: 1.7rem;">0 €</div>
+                        <div class="info-text">inkl. Sonderzahlungen & Bonus</div>
+                    </div>
+                    <div class="kpi-card" style="background: #e8f8f5; border-color: var(--success);">
+                        <div class="kpi-label">Tarifplus über 2 Jahre</div>
+                        <div class="kpi-val text-success" id="kpi-total-diff">+0 €</div>
+                        <div class="info-text">Gegenüber Heute</div>
+                    </div>
+                </div>
+
+                <h3>Entwicklung deiner Bezüge (Tarif 2026-2028)</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zeitpunkt</th>
+                                <th>Monatlich (Gesamt)</th>
+                                <th>Jahresgehalt (inkl. Extras & Boni)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Aktuell</td>
+                                <td><strong id="tbl-total-0">0,00 €</strong></td>
+                                <td id="tbl-yearly-0">0,00 €</td>
+                            </tr>
+                            <tr>
+                                <td>Stufe 1 (+ <span id="lbl-i1">2.1</span>%) <small>ab Jan 2027</small></td>
+                                <td><strong id="tbl-total-1">0,00 €</strong></td>
+                                <td id="tbl-yearly-1" class="text-success">0,00 €</td>
+                            </tr>
+                            <tr class="row-highlight">
+                                <td>Stufe 2 (+ <span id="lbl-i2">2.4</span>%) <small>ab Jan 2028</small></td>
+                                <td><strong id="tbl-total-2" style="font-size:1.1em; color:var(--primary);">0,00 €</strong></td>
+                                <td id="tbl-yearly-2" class="text-success" style="font-size:1.1em;">0,00 €</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="layout-grid" style="grid-template-columns: 1fr; margin-top: 30px;">
+                    <div>
+                        <h3>Wachstum deiner monatlichen Zulagen</h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Zulagenart (Monat)</th>
+                                        <th>Aktuell</th>
+                                        <th>2027 (+<span id="lbl-i1-th1">2.1</span>%)</th>
+                                        <th class="col-highlight">2028 (+<span id="lbl-i2-th1">2.4</span>%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Schichtzulage (pauschal)</td>
+                                        <td id="det-shift-0">0,00 €</td>
+                                        <td id="det-shift-1">0,00 €</td>
+                                        <td id="det-shift-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Nachtzuschlag (+<span id="lbl-night-val">15</span>%)</td>
+                                        <td id="det-night-0">0,00 €</td>
+                                        <td id="det-night-1">0,00 €</td>
+                                        <td id="det-night-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sonntagszuschlag (+<span id="lbl-sun-val">60</span>%)</td>
+                                        <td id="det-sun-0">0,00 €</td>
+                                        <td id="det-sun-1">0,00 €</td>
+                                        <td id="det-sun-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Feiertagszuschlag (+<span id="lbl-hol-val">150</span>%)</td>
+                                        <td id="det-hol-0">0,00 €</td>
+                                        <td id="det-hol-1">0,00 €</td>
+                                        <td id="det-hol-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid var(--border-color);">
+                                        <td><strong>Summe Extras (Monat)</strong></td>
+                                        <td><strong id="det-total-ex-0">0,00 €</strong></td>
+                                        <td><strong id="det-total-ex-1">0,00 €</strong></td>
+                                        <td class="col-highlight text-success"><strong id="det-total-ex-2">0,00 €</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <h3>Wachstum deiner jährlichen Sonderzahlungen & Boni</h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Leistung (Jahr)</th>
+                                        <th>Aktuell</th>
+                                        <th>2027 (+<span id="lbl-i1-th2">2.1</span>%)</th>
+                                        <th class="col-highlight">2028 (+<span id="lbl-i2-th2">2.4</span>%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Urlaubsgeld (Fix)</td>
+                                        <td id="det-vac-0">0,00 €</td>
+                                        <td id="det-vac-1">0,00 €</td>
+                                        <td id="det-vac-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Weihnachtsgeld (<span id="lbl-xmas">95</span>%)</td>
+                                        <td id="det-xmas-0">0,00 €</td>
+                                        <td id="det-xmas-1">0,00 €</td>
+                                        <td id="det-xmas-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Zukunftsbetrag (<span id="lbl-fut">23</span>%)</td>
+                                        <td id="det-fut-0">0,00 €</td>
+                                        <td id="det-fut-1">0,00 €</td>
+                                        <td id="det-fut-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Beschäftigungssicherung</td>
+                                        <td id="det-jobsec-0">0,00 €</td>
+                                        <td id="det-jobsec-1">0,00 €</td>
+                                        <td id="det-jobsec-2" class="col-highlight">0,00 €</td>
+                                    </tr>
+                                    <tr style="background-color: #fceceb;">
+                                        <td><strong>Gewerkschaftsbonus (Geldwert Freier Tag)</strong></td>
+                                        <td id="det-union-0">0,00 €</td>
+                                        <td id="det-union-1">0,00 €</td>
+                                        <td id="det-union-2" class="col-highlight" style="font-weight: bold; color: var(--primary);">0,00 €</td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid var(--border-color);">
+                                        <td><strong>Gesamtwert Sonderleistungen (Jahr)</strong></td>
+                                        <td><strong id="det-total-spec-0">0,00 €</strong></td>
+                                        <td><strong id="det-total-spec-1">0,00 €</strong></td>
+                                        <td class="col-highlight text-success"><strong id="det-total-spec-2">0,00 €</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>Soziale Zusatzleistungen (AG-finanziert)</h3>
+                    <p class="info-text" style="margin-bottom: 15px;">Zusätzlich sichert dich der IGBCE-Tarif mit Leistungen ab, die du sonst privat bezahlen müsstest.</p>
+
+                    <div class="layout-grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="benefit-badge" style="border-left: 4px solid var(--primary); margin: 0;">
+                            <div class="benefit-icon">🛡️</div>
+                            <div class="benefit-content">
+                                <h4>CareFlex Chemie</h4>
+                                <p>Arbeitgeberfinanzierte Pflegezusatzversicherung ohne Gesundheitsprüfung.</p>
+                                <p class="benefit-val" style="margin-top: 5px;">AG-Beitrag: <span id="lbl-careflex">403,80</span> € / Jahr</p>
+                            </div>
+                        </div>
+
+                        <div class="benefit-badge" style="border-left: 4px solid var(--success); margin: 0;">
+                            <div class="benefit-icon">📈</div>
+                            <div class="benefit-content">
+                                <h4>Tarifliche Altersvorsorge</h4>
+                                <p>Jährlicher Entgeltumwandlungs-Grundbetrag zzgl. Tarifförderung (CTF I).</p>
+                                <p class="benefit-val" style="margin-top: 5px;">Zuschuss: <span id="lbl-tea">613,55</span> € / Jahr</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cta-container">
+                    <h3 style="margin-bottom: 15px; color: var(--text-main); font-size: 1.4rem;">Starke Tarife gibt es nur mit einer starken Gemeinschaft!</h3>
+                    <a href="https://mitgliedwerden.igbce.de" target="_blank" class="cta-button">
+                        Sichere dir diese Tarifvorteile – jetzt mitmachen!
+                    </a>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); margin-top: 15px;">Tarifverträge fallen nicht vom Himmel. Unterstütze die Verhandlungen für bessere Löhne, mehr Freizeit und sichere Jobs.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Das Admin-Passwort zum Entsperren des Backends
+        const ADMIN_PASSWORD = "igbce";
+
+        let cfg = {
+            i1: 2.10, i2: 2.40, vac: 1200, xmas: 95, fut: 23, jobsec: 300,
+            unionBonusHours: 8,
+            teaTotal: 613.55, careFlexMonth: 33.65,
+            shiftPart: 6.0, shiftFull: 10.0, night: 15.0, sun: 60.0, hol: 150.0,
+            hoursPerMonth: 163 
+        };
+
+        function initApp() {
+            updateYearlyPreview();
+            loadSettingsFromStorage();
+        }
+
+        function updateYearlyPreview() {
+            const base = parseFloat(document.getElementById('base-salary').value) || 0;
+            document.getElementById('yearly-preview-text').innerText = 'Jahresgrundgehalt (12x): ' + format(base * 12);
+        }
+
+        function togglePasswordModal() {
+            const modal = document.getElementById('password-modal');
+            const panel = document.getElementById('backend-panel');
+
+            // Wenn das Backend schon offen ist, schließe beides
+            if (panel.style.display === 'block') {
+                closeBackend();
+                return;
+            }
+
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                document.getElementById('admin-pass-input').value = '';
+                document.getElementById('pass-error').style.display = 'none';
+                document.getElementById('admin-pass-input').focus();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handlePassKey(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        }
+
+        function checkPassword() {
+            const pass = document.getElementById('admin-pass-input').value;
+            if (pass === ADMIN_PASSWORD) {
+                document.getElementById('password-modal').classList.add('hidden');
+                document.getElementById('backend-panel').style.display = 'block';
+            } else {
+                document.getElementById('pass-error').style.display = 'block';
+            }
+        }
+
+        function closeBackend() {
+            document.getElementById('backend-panel').style.display = 'none';
+            document.getElementById('password-modal').classList.add('hidden');
+        }
+
+        function toggleShiftOptions() {
+            const type = document.querySelector('input[name="shift-type"]:checked').value;
+            const p = document.getElementById('extra-hours-panel');
+            if (type === 'none') {
+                p.classList.add('hidden');
+                document.getElementById('night-hours').value = 0;
+                document.getElementById('sunday-hours').value = 0;
+                document.getElementById('holiday-hours').value = 0;
+            } else {
+                p.classList.remove('hidden');
+                if (document.getElementById('night-hours').value == 0 && type === 'vollkonti') {
+                    document.getElementById('night-hours').value = 40;
+                    document.getElementById('sunday-hours').value = 16;
+                    document.getElementById('holiday-hours').value = 8;
+                } else if (document.getElementById('night-hours').value == 0 && type === 'teilkonti') {
+                    document.getElementById('night-hours').value = 20;
+                }
+            }
+        }
+
+        function saveAdminSettings() {
+            cfg.i1 = parseFloat(document.getElementById('admin-inc-1').value) || 0;
+            cfg.i2 = parseFloat(document.getElementById('admin-inc-2').value) || 0;
+            cfg.vac = parseFloat(document.getElementById('admin-vac').value) || 0;
+            cfg.xmas = parseFloat(document.getElementById('admin-xmas').value) || 0;
+            cfg.fut = parseFloat(document.getElementById('admin-future').value) || 0;
+            cfg.jobsec = parseFloat(document.getElementById('admin-jobsec').value) || 0;
+            cfg.unionBonusHours = parseFloat(document.getElementById('admin-union-bonus').value) || 0;
+
+            cfg.teaTotal = parseFloat(document.getElementById('admin-tea').value) || 0;
+            cfg.careFlexMonth = parseFloat(document.getElementById('admin-careflex').value) || 0;
+
+            cfg.shiftPart = parseFloat(document.getElementById('admin-shift-part').value) || 0;
+            cfg.shiftFull = parseFloat(document.getElementById('admin-shift-full').value) || 0;
+            cfg.night = parseFloat(document.getElementById('admin-night').value) || 0;
+            cfg.sun = parseFloat(document.getElementById('admin-sun').value) || 0;
+            cfg.hol = parseFloat(document.getElementById('admin-hol').value) || 0;
+
+            // Einstellungen im Browser speichern
+            localStorage.setItem('tarifCfg', JSON.stringify(cfg));
+
+            updateLabels();
+            closeBackend();
+
+            if (document.getElementById('results-panel').classList.contains('hidden') === false) {
+                calculateTariff();
+            }
+            // Kurzes visuelles Feedback
+            alert("Einstellungen erfolgreich gespeichert und angewendet.");
+        }
+
+        function loadSettingsFromStorage() {
+            const saved = localStorage.getItem('tarifCfg');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    cfg = { ...cfg, ...parsed };
+
+                    document.getElementById('admin-inc-1').value = cfg.i1;
+                    document.getElementById('admin-inc-2').value = cfg.i2;
+                    document.getElementById('admin-vac').value = cfg.vac;
+                    document.getElementById('admin-xmas').value = cfg.xmas;
+                    document.getElementById('admin-future').value = cfg.fut;
+                    document.getElementById('admin-jobsec').value = cfg.jobsec;
+                    document.getElementById('admin-union-bonus').value = cfg.unionBonusHours;
+                    document.getElementById('admin-shift-part').value = cfg.shiftPart;
+                    document.getElementById('admin-shift-full').value = cfg.shiftFull;
+                    document.getElementById('admin-night').value = cfg.night;
+                    document.getElementById('admin-sun').value = cfg.sun;
+                    document.getElementById('admin-hol').value = cfg.hol;
+                    document.getElementById('admin-tea').value = cfg.teaTotal;
+                    document.getElementById('admin-careflex').value = cfg.careFlexMonth;
+                } catch(e) { console.error("Error loading settings"); }
+            }
+            updateLabels();
+        }
+
+        function updateLabels() {
+            document.getElementById('lbl-i1').innerText = cfg.i1;
+            document.getElementById('lbl-i2').innerText = cfg.i2;
+            document.getElementById('lbl-i1-th1').innerText = cfg.i1;
+            document.getElementById('lbl-i2-th1').innerText = cfg.i2;
+            document.getElementById('lbl-i1-th2').innerText = cfg.i1;
+            document.getElementById('lbl-i2-th2').innerText = cfg.i2;
+
+            document.getElementById('lbl-xmas').innerText = cfg.xmas;
+            document.getElementById('lbl-fut').innerText = cfg.fut;
+
+            document.getElementById('lbl-night-val').innerText = cfg.night;
+            document.getElementById('lbl-sun-val').innerText = cfg.sun;
+            document.getElementById('lbl-hol-val').innerText = cfg.hol;
+        }
+
+        function calcExtrasDetailed(base) {
+            const type = document.querySelector('input[name="shift-type"]:checked').value;
+            let shiftPct = type === 'vollkonti' ? cfg.shiftFull : (type === 'teilkonti' ? cfg.shiftPart : 0);
+
+            const hourly = base / cfg.hoursPerMonth;
+            const nHrs = parseFloat(document.getElementById('night-hours').value) || 0;
+            const sHrs = parseFloat(document.getElementById('sunday-hours').value) || 0;
+            const hHrs = parseFloat(document.getElementById('holiday-hours').value) || 0;
+
+            const shiftFlat = base * (shiftPct / 100);
+            const nightBonus = nHrs * hourly * (cfg.night / 100);
+            const sunBonus = sHrs * hourly * (cfg.sun / 100);
+            const holBonus = hHrs * hourly * (cfg.hol / 100);
+
+            return { shiftFlat, nightBonus, sunBonus, holBonus, total: shiftFlat + nightBonus + sunBonus + holBonus };
+        }
+
+        function logSalaryAnonymously(salary, shiftType) {
+            const payload = { salary: salary, shift: shiftType, timestamp: new Date().toISOString() };
+            fetch('/api/log-salary', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+              .then(res => console.log('Salary logged anonymously'))
+              .catch(err => console.log('Logging endpoint not reachable in static mode.'));
+        }
+
+        function calculateTariff() {
+            const base0 = parseFloat(document.getElementById('base-salary').value);
+            if (isNaN(base0) || base0 <= 0) return;
+
+            const type = document.querySelector('input[name="shift-type"]:checked').value;
+            logSalaryAnonymously(base0, type);
+
+            // Calc Bases
+            const base1 = base0 * (1 + (cfg.i1 / 100));
+            const base2 = base1 * (1 + (cfg.i2 / 100));
+
+            // Calc Extras
+            const ex0 = calcExtrasDetailed(base0);
+            const ex1 = calcExtrasDetailed(base1);
+            const ex2 = calcExtrasDetailed(base2);
+
+            // Calc Total Monthly
+            const totalMonth0 = base0 + ex0.total;
+            const totalMonth1 = base1 + ex1.total;
+            const totalMonth2 = base2 + ex2.total;
+
+            // Calc Specials
+            const calcSpecial = (base) => {
+                const hourlyRate = base / cfg.hoursPerMonth;
+                const unionVal = cfg.unionBonusHours * hourlyRate;
+                const vac = cfg.vac;
+                const xmas = base * (cfg.xmas/100);
+                const fut = base * (cfg.fut/100);
+                const jobsec = cfg.jobsec;
+
+                return {
+                    vac, xmas, fut, jobsec, unionVal,
+                    total: vac + xmas + fut + jobsec + unionVal
+                };
+            };
+
+            const spec0 = calcSpecial(base0);
+            const spec1 = calcSpecial(base1);
+            const spec2 = calcSpecial(base2);
+
+            // Calc Total Yearly
+            const yearly0 = (totalMonth0 * 12) + spec0.total;
+            const yearly1 = (totalMonth1 * 12) + spec1.total;
+            const yearly2 = (totalMonth2 * 12) + spec2.total;
+
+            // Update Main Tables
+            document.getElementById('tbl-total-0').innerText = format(totalMonth0);
+            document.getElementById('tbl-yearly-0').innerText = format(yearly0);
+            document.getElementById('tbl-total-1').innerText = format(totalMonth1);
+            document.getElementById('tbl-yearly-1').innerText = format(yearly1);
+            document.getElementById('tbl-total-2').innerText = format(totalMonth2);
+            document.getElementById('tbl-yearly-2').innerText = format(yearly2);
+
+            // KPIs
+            document.getElementById('kpi-total-diff').innerText = '+' + format(yearly2 - yearly0);
+            document.getElementById('kpi-new-brutto').innerText = format(totalMonth2);
+            document.getElementById('kpi-yearly-total').innerText = format(yearly2);
+
+            // Detail: Monatliche Zulagen
+            document.getElementById('det-shift-0').innerText = format(ex0.shiftFlat);
+            document.getElementById('det-shift-1').innerText = format(ex1.shiftFlat);
+            document.getElementById('det-shift-2').innerText = format(ex2.shiftFlat);
+
+            document.getElementById('det-night-0').innerText = format(ex0.nightBonus);
+            document.getElementById('det-night-1').innerText = format(ex1.nightBonus);
+            document.getElementById('det-night-2').innerText = format(ex2.nightBonus);
+
+            document.getElementById('det-sun-0').innerText = format(ex0.sunBonus);
+            document.getElementById('det-sun-1').innerText = format(ex1.sunBonus);
+            document.getElementById('det-sun-2').innerText = format(ex2.sunBonus);
+
+            document.getElementById('det-hol-0').innerText = format(ex0.holBonus);
+            document.getElementById('det-hol-1').innerText = format(ex1.holBonus);
+            document.getElementById('det-hol-2').innerText = format(ex2.holBonus);
+
+            document.getElementById('det-total-ex-0').innerText = format(ex0.total);
+            document.getElementById('det-total-ex-1').innerText = format(ex1.total);
+            document.getElementById('det-total-ex-2').innerText = format(ex2.total);
+
+            // Detail: Jährliche Sonderzahlungen
+            document.getElementById('det-vac-0').innerText = format(spec0.vac);
+            document.getElementById('det-vac-1').innerText = format(spec1.vac);
+            document.getElementById('det-vac-2').innerText = format(spec2.vac);
+
+            document.getElementById('det-xmas-0').innerText = format(spec0.xmas);
+            document.getElementById('det-xmas-1').innerText = format(spec1.xmas);
+            document.getElementById('det-xmas-2').innerText = format(spec2.xmas);
+
+            document.getElementById('det-fut-0').innerText = format(spec0.fut);
+            document.getElementById('det-fut-1').innerText = format(spec1.fut);
+            document.getElementById('det-fut-2').innerText = format(spec2.fut);
+
+            document.getElementById('det-jobsec-0').innerText = format(spec0.jobsec);
+            document.getElementById('det-jobsec-1').innerText = format(spec1.jobsec);
+            document.getElementById('det-jobsec-2').innerText = format(spec2.jobsec);
+
+            document.getElementById('det-union-0').innerText = format(spec0.unionVal);
+            document.getElementById('det-union-1').innerText = format(spec1.unionVal);
+            document.getElementById('det-union-2').innerText = format(spec2.unionVal);
+
+            document.getElementById('det-total-spec-0').innerText = format(spec0.total);
+            document.getElementById('det-total-spec-1').innerText = format(spec1.total);
+            document.getElementById('det-total-spec-2').innerText = format(spec2.total);
+
+            // Benefits
+            document.getElementById('lbl-careflex').innerText = format(cfg.careFlexMonth * 12).replace(' €', '');
+            document.getElementById('lbl-tea').innerText = format(cfg.teaTotal).replace(' €', '');
+
+            document.getElementById('results-panel').classList.remove('hidden');
+        }
+
+        function format(val) {
+            return val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+    </script>
+</body>
+</html>
